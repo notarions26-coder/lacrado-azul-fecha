@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FechaYA — VentaniYA Soluciones AR | Constancia Técnica Dispositiva</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #060b10;
+            --panel-bg: #0c1720;
+            --neon: #00ffff;
+            --neon-soft: rgba(0, 255, 255, 0.22);
+            --text-main: #e8fcff;
+            --text-muted: #8cd8e6;
+            --warn-bg: rgba(0, 255, 255, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Courier Prime', monospace;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            border: 1px solid var(--neon);
+            background: var(--panel-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 0 22px var(--neon-soft);
+        }
+
+        .badge {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            color: var(--neon);
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.42rem;
+            margin: 8px 0 6px;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+        }
+
+        .subtitulo {
+            margin: 0;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 255, 255, 0.45);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .dropzone {
+            display: block;
+            border: 2px dashed var(--neon);
+            border-radius: 8px;
+            padding: 28px 16px;
+            text-align: center;
+            background: rgba(0, 255, 255, 0.04);
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            background: rgba(0, 255, 255, 0.12);
+            border-color: #ffffff;
+        }
+
+        .dropzone strong {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--neon);
+            margin-bottom: 6px;
+        }
+
+        .dropzone small {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .controls-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .control-box {
+            background: rgba(5, 11, 16, 0.92);
+            border: 1px solid rgba(0, 255, 255, 0.28);
+            border-radius: 6px;
+            padding: 12px 14px;
+            font-size: 0.8rem;
+        }
+
+        .control-box label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--neon);
+            font-weight: bold;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--neon);
+            cursor: pointer;
+        }
+
+        .mini-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .lacre-status {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .pdf-bar {
+            display: none;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: rgba(5, 11, 16, 0.9);
+            border: 1px solid rgba(0, 255, 255, 0.28);
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        .pdf-bar.visible {
+            display: flex;
+        }
+
+        .aviso-alcance {
+            margin-top: 14px;
+            padding: 12px 14px;
+            background: var(--warn-bg);
+            border-left: 3px solid var(--neon);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #c8f7ff;
+        }
+
+        .lema-clave {
+            display: block;
+            margin-bottom: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.82rem;
+            color: var(--neon);
+            letter-spacing: 0.4px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+            font-size: 0.8rem;
+        }
+
+        .meta-box {
+            background: rgba(5, 11, 16, 0.92);
+            border: 1px solid rgba(0, 255, 255, 0.28);
+            border-radius: 6px;
+            padding: 10px 12px;
+            word-break: break-word;
+        }
+
+        .meta-label {
+            color: var(--neon);
+            font-weight: bold;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        button {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.76rem;
+            letter-spacing: 0.5px;
+            padding: 11px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-sm {
+            padding: 7px 11px;
+            font-size: 0.7rem;
+        }
+
+        button:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--neon);
+            color: #051015;
+            box-shadow: 0 0 14px rgba(0, 255, 255, 0.45);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #ffffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.85);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--neon);
+            border: 1px solid var(--neon);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(0, 255, 255, 0.14);
+        }
+
+        .status {
+            margin-top: 12px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .json-box {
+            margin-top: 16px;
+            background: #050a0e;
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 0.76rem;
+            color: #9bf7ff;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 240px;
+        }
+
+        .preview-wrap {
+            text-align: center;
+        }
+
+        .canvas-tip {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid var(--neon);
+            border-radius: 6px;
+            background: #050a0e;
+            box-shadow: 0 0 24px rgba(0, 255, 255, 0.2);
+            touch-action: none;
+            cursor: grab;
+        }
+
+        canvas.dragging {
+            cursor: grabbing;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            padding: 14px 10px 24px;
+            line-height: 1.5;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">FechaYA • VentaniYA Soluciones AR</div>
+            <h1>FechaYA — Constancia Técnica Dispositiva</h1>
+            <p class="subtitulo">SHA-256 del archivo íntegro (imágenes y PDF), lacre propio desde GitHub, filigrana gris legible en papel blanco y exportación PNG/JSON.</p>
+        </header>
+
+        <section class="panel">
+            <label for="fileInput" id="dropzone" class="dropzone">
+                <strong>SELECCIONAR IMAGEN, CAPTURA O PDF</strong>
+                <small>Procesamiento 100% local en tu navegador (JPG, PNG, WEBP, PDF) • El archivo base no se sube a servidores</small>
+            </label>
+            <input type="file" id="fileInput" accept="image/*,application/pdf,.pdf" capture="environment">
+
+            <div class="controls-row">
+                <div class="control-box">
+                    <label for="filigranaRange">
+                        <span>Filigrana gris (FECHAYA • VENTANIYA)</span>
+                        <span id="filigranaVal">16.0%</span>
+                    </label>
+                    <input type="range" id="filigranaRange" min="0" max="35" step="0.5" value="16">
+                </div>
+
+                <div class="control-box">
+                    <label for="lacreScaleRange">
+                        <span>Tamaño del lacre</span>
+                        <span id="lacreScaleVal">100%</span>
+                    </label>
+                    <input type="range" id="lacreScaleRange" min="40" max="200" step="5" value="100">
+                    <div class="mini-actions" style="margin-top:8px;">
+                        <button id="btnResetSealPos" class="btn-secondary btn-sm" type="button">Resetear lacre</button>
+                    </div>
+                </div>
+
+                <div class="control-box">
+                    <label>
+                        <span>Lacre oficial VentaniYA</span>
+                        <span id="lacreBadge">Cargando...</span>
+                    </label>
+                    <div id="lacreStatus" class="lacre-status">Servicio propio desde GitHub: ./assets/notaion1_2.jpeg</div>
+                </div>
+            </div>
+
+            <div class="aviso-alcance">
+                <span class="lema-clave">FechaYA te saca del apuro, pero luego para cerrar tu circuito vas al escribano.</span>
+                Esta herramienta ofrece una constancia técnica de fechado e integridad (SHA-256) ejecutada desde el dispositivo del usuario. No constituye escribanía pública ni otorga fe pública notarial. Cada persona decide qué certifica y asume exclusiva responsabilidad por el contenido cargado y el uso que le dé.
+            </div>
+
+            <div class="meta-grid">
+                <div class="meta-box">
+                    <div class="meta-label">ID de Registro</div>
+                    <div id="metaId">—</div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-label">Marca de Tiempo (Dispositivo)</div>
+                    <div id="metaTime">—</div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-label">Geolocalización</div>
+                    <div id="metaGeo">Pendiente de autorización o captura</div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-label">Archivo Base</div>
+                    <div id="metaFile">—</div>
+                </div>
+                <div class="meta-box" style="grid-column: 1 / -1;">
+                    <div class="meta-label">Entorno del Dispositivo</div>
+                    <div id="metaDeviceSummary">—</div>
+                </div>
+                <div class="meta-box" style="grid-column: 1 / -1;">
+                    <div class="meta-label">SHA-256 Archivo Original Completo (Bytes Íntegros)</div>
+                    <div id="metaHash">—</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="btnGeo" class="btn-secondary" type="button">📍 Actualizar Ubicación</button>
+                <button id="btnDownloadImg" class="btn-primary" type="button" disabled>⬇ Descargar Imagen Estampada</button>
+                <button id="btnDownloadJson" class="btn-secondary" type="button" disabled>📄 Descargar JSON</button>
+                <button id="btnCopyJson" class="btn-secondary" type="button" disabled>📋 Copiar JSON</button>
+                <button id="btnCopyWsp" class="btn-secondary" type="button" disabled>💬 Copiar para WhatsApp</button>
+            </div>
+
+            <div id="statusText" class="status">Esperando archivo para generar constancia técnica...</div>
+            <pre id="jsonPreview" class="json-box">{}</pre>
+        </section>
+
+        <section class="panel preview-wrap">
+            <div id="pdfBar" class="pdf-bar">
+                <button id="btnPrevPage" class="btn-secondary btn-sm" type="button">◀ Página anterior</button>
+                <span id="pdfPageInfo">Página 1 de 1</span>
+                <button id="btnNextPage" class="btn-secondary btn-sm" type="button">Página siguiente ▶</button>
+            </div>
+            <div class="canvas-tip">Arrastrá el lacre con el dedo o el mouse para ubicarlo lejos de las firmas y ajustá su tamaño arriba.</div>
+            <canvas id="certCanvas"></canvas>
+        </section>
+
+        <footer>
+            FechaYA • VentaniYA Soluciones AR — Herramienta técnica de fechado e integridad desde el dispositivo.<br>
+            Para cerrar tu circuito formal o notarial corresponde acudir a un escribano. El contenido cargado es responsabilidad exclusiva del usuario.
+        </footer>
+    </div>
+
+    <script>
+        const LACRE_REPO_URL = './assets/notaion1_2.jpeg';
+
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc =
+                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        const fileInput = document.getElementById('fileInput');
+        const btnResetSealPos = document.getElementById('btnResetSealPos');
+        const filigranaRange = document.getElementById('filigranaRange');
+        const filigranaVal = document.getElementById('filigranaVal');
+        const lacreScaleRange = document.getElementById('lacreScaleRange');
+        const lacreScaleVal = document.getElementById('lacreScaleVal');
+        const lacreBadge = document.getElementById('lacreBadge');
+        const lacreStatus = document.getElementById('lacreStatus');
+        const dropzone = document.getElementById('dropzone');
+        const btnGeo = document.getElementById('btnGeo');
+        const btnDownloadImg = document.getElementById('btnDownloadImg');
+        const btnDownloadJson = document.getElementById('btnDownloadJson');
+        const btnCopyJson = document.getElementById('btnCopyJson');
+        const btnCopyWsp = document.getElementById('btnCopyWsp');
+        const pdfBar = document.getElementById('pdfBar');
+        const pdfPageInfo = document.getElementById('pdfPageInfo');
+        const btnPrevPage = document.getElementById('btnPrevPage');
+        const btnNextPage = document.getElementById('btnNextPage');
+        const statusText = document.getElementById('statusText');
+        const jsonPreview = document.getElementById('jsonPreview');
+        const canvas = document.getElementById('certCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let currentImage = null;
+        let pdfDoc = null;
+        let pdfPageNum = 1;
+        let pdfTotalPages = 0;
+        let lacreImage = null;
+        let lacreReady = false;
+        let filigranaOpacity = Number(filigranaRange.value) / 100;
+        let lacreScale = Number(lacreScaleRange.value) / 100;
+
+        let sealPos = { xRatio: 0.86, yRatio: 0.74 };
+        let lastSealGeom = { cx: 0, cy: 0, radius: 100 };
+        let isDraggingSeal = false;
+        let dragOffset = { x: 0, y: 0 };
+
+        let currentRecord = {
+            schema: 'ventaniya-ar-fechaya-v3-pdf-lacre-repo',
+            tool: 'FechaYA — VentaniYA Soluciones AR',
+            disclaimer: 'FechaYA te saca del apuro, pero luego para cerrar tu circuito vas al escribano. Constancia técnica generada localmente; el usuario es responsable de su contenido.',
+            certId: '',
+            isoTime: '',
+            displayTime: '',
+            epochMs: 0,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+            sha256: '',
+            watermarkOpacity: filigranaOpacity,
+            sealSource: LACRE_REPO_URL,
+            sealPlacement: { xRatio: sealPos.xRatio, yRatio: sealPos.yRatio, scale: lacreScale },
+            documentKind: 'image',
+            pageStamped: null,
+            pageCount: null,
+            geo: {
+                status: 'pendiente',
+                text: 'No autorizada / No disponible',
+                lat: null,
+                lon: null,
+                accuracyMeters: null
+            },
+            file: {
+                name: '',
+                type: '',
+                sizeBytes: 0
+            },
+            device: {}
+        };
+
+        function cargarLacreDesdeRepo() {
+            lacreReady = false;
+            lacreBadge.textContent = 'Cargando...';
+            const img = new Image();
+            img.onload = () => {
+                lacreImage = img;
+                lacreReady = true;
+                currentRecord.sealSource = LACRE_REPO_URL;
+                lacreBadge.textContent = 'GitHub OK';
+                lacreStatus.textContent = 'Servicio propio activo: ./assets/notaion1_2.jpeg';
+                if (currentImage) renderizarDocumentoEstampado();
+            };
+            img.onerror = () => {
+                lacreImage = null;
+                lacreReady = false;
+                currentRecord.sealSource = 'fallback-vector';
+                lacreBadge.textContent = 'Respaldo';
+                lacreStatus.textContent = 'Aún no está ./assets/notaion1_2.jpeg en GitHub; usando lacre vectorial.';
+                if (currentImage) renderizarDocumentoEstampado();
+            };
+            img.src = LACRE_REPO_URL;
+        }
+
+        function detectarDispositivo() {
+            const ua = navigator.userAgent || 'Desconocido';
+            const plataforma = navigator.platform || 'Plataforma no informada';
+            const idioma = navigator.language || 'es';
+            const pantalla = `${window.screen.width}x${window.screen.height}`;
+            const zonaHoraria = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
+
+            let navegador = 'Navegador web';
+            if (/Edg\//i.test(ua)) navegador = 'Edge';
+            else if (/OPR\//i.test(ua) || /Opera/i.test(ua)) navegador = 'Opera';
+            else if (/Chrome\//i.test(ua)) navegador = 'Chrome';
+            else if (/Firefox\//i.test(ua)) navegador = 'Firefox';
+            else if (/Safari\//i.test(ua)) navegador = 'Safari';
+
+            const resumen = `${navegador} | ${plataforma} | Pantalla ${pantalla} | ${zonaHoraria} (${idioma})`;
+
+            return {
+                summary: resumen,
+                browser: navegador,
+                platform: plataforma,
+                screen: pantalla,
+                language: idioma,
+                timezone: zonaHoraria,
+                userAgent: ua
+            };
+        }
+
+        function obtenerGeolocalizacion() {
+            return new Promise((resolve) => {
+                if (!navigator.geolocation) {
+                    resolve({
+                        status: 'no_soportada',
+                        text: 'Geolocalización no soportada',
+                        lat: null,
+                        lon: null,
+                        accuracyMeters: null
+                    });
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const lat = Number(pos.coords.latitude.toFixed(6));
+                        const lon = Number(pos.coords.longitude.toFixed(6));
+                        const acc = Math.round(pos.coords.accuracy);
+                        resolve({
+                            status: 'obtenida',
+                            text: `LAT ${lat}, LON ${lon} (±${acc}m)`,
+                            lat,
+                            lon,
+                            accuracyMeters: acc
+                        });
+                    },
+                    () => {
+                        resolve({
+                            status: 'no_concedida',
+                            text: 'Ubicación no concedida',
+                            lat: null,
+                            lon: null,
+                            accuracyMeters: null
+                        });
+                    },
+                    { enableHighAccuracy: true, timeout: 7000, maximumAge: 0 }
+                );
+            });
+        }
+
+        async function calcularSHA256(arrayBuffer) {
+            const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function generarCertId(epochMs, shaHex) {
+            const prefijoHash = shaHex.slice(0, 8).toUpperCase();
+            return `VYA-AR-${epochMs}-${prefijoHash}`;
+        }
+
+        function formatearFecha(dateObj) {
+            const fecha = dateObj.toLocaleDateString('es-AR');
+            const hh = String(dateObj.getHours()).padStart(2, '0');
+            const mm = String(dateObj.getMinutes()).padStart(2, '0');
+            const ss = String(dateObj.getSeconds()).padStart(2, '0');
+            const ms = String(dateObj.getMilliseconds()).padStart(3, '0');
+            return `${fecha} ${hh}:${mm}:${ss}.${ms}`;
+        }
+
+        function construirMensajeWhatsApp() {
+            const paginaLinea = currentRecord.documentKind === 'pdf'
+                ? `*PDF Página:* \`${currentRecord.pageStamped} / ${currentRecord.pageCount}\`\n`
+                : '';
+            return [
+                `🔐 *FECHAYA — VENTANIYA SOLUCIONES AR*`,
+                `*ID:* \`${currentRecord.certId}\``,
+                `*Tiempo:* \`${currentRecord.displayTime}\` (\`${currentRecord.timezone}\`)`,
+                `*Epoch ms:* \`${currentRecord.epochMs}\``,
+                `*Archivo base:* \`${currentRecord.file.name}\` (\`${currentRecord.file.sizeBytes.toLocaleString('es-AR')}\` bytes)`,
+                paginaLinea + `*SHA-256:* \`${currentRecord.sha256}\``,
+                `*Geo:* ${currentRecord.geo.text}`,
+                `*Equipo:* ${currentRecord.device.summary}`,
+                `_FechaYA te saca del apuro, pero luego para cerrar tu circuito vas al escribano._`
+            ].join('\n');
+        }
+
+        function actualizarPanelYJson() {
+            currentRecord.watermarkOpacity = filigranaOpacity;
+            currentRecord.sealPlacement = {
+                xRatio: Number(sealPos.xRatio.toFixed(4)),
+                yRatio: Number(sealPos.yRatio.toFixed(4)),
+                scale: Number(lacreScale.toFixed(2))
+            };
+            document.getElementById('metaId').textContent = currentRecord.certId || '—';
+            document.getElementById('metaTime').textContent = currentRecord.displayTime || '—';
+            document.getElementById('metaGeo').textContent = currentRecord.geo.text || '—';
+            document.getElementById('metaFile').textContent = currentRecord.file.name
+                ? `${currentRecord.file.name} (${currentRecord.file.sizeBytes.toLocaleString('es-AR')} bytes)`
+                : '—';
+            document.getElementById('metaDeviceSummary').textContent = currentRecord.device.summary || '—';
+            document.getElementById('metaHash').textContent = currentRecord.sha256 || '—';
+            jsonPreview.textContent = JSON.stringify(currentRecord, null, 2);
+        }
+
+        function dibujarFranjaSolida(x, y, w, h, escala) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(4, 10, 15, 0.90)';
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = Math.max(1.5, 2 * escala);
+            ctx.fillRect(x, y, w, h);
+            ctx.strokeRect(x, y, w, h);
+            ctx.restore();
+        }
+
+        function dibujarFiligranaDiagonal(ancho, alto, escala) {
+            if (filigranaOpacity <= 0) return;
+
+            ctx.save();
+            ctx.translate(ancho / 2, alto /
