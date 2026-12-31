@@ -75,6 +75,7 @@
 
         .dropzone {
             display: block;
+            width: 100%;
             border: 2px dashed var(--neon);
             border-radius: 8px;
             padding: 28px 16px;
@@ -329,11 +330,11 @@
         </header>
 
         <section class="panel">
-            <label for="fileInput" id="dropzone" class="dropzone">
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Seleccionar imagen, captura o PDF">
                 <strong>SELECCIONAR IMAGEN, CAPTURA O PDF</strong>
                 <small>Procesamiento 100% local en tu navegador (JPG, PNG, WEBP, PDF) • El archivo base no se sube a servidores</small>
-            </label>
-            <input type="file" id="fileInput" accept="image/*,application/pdf,.pdf" capture="environment">
+            </div>
+            <input type="file" id="fileInput" accept="image/*,application/pdf,.pdf">
 
             <div class="controls-row">
                 <div class="control-box">
@@ -360,7 +361,7 @@
                         <span>Lacre oficial VentaniYA</span>
                         <span id="lacreBadge">Cargando...</span>
                     </label>
-                    <div id="lacreStatus" class="lacre-status">Servicio propio desde GitHub: ./assets/notaion1_2.jpeg</div>
+                    <div id="lacreStatus" class="lacre-status">Servicio propio desde GitHub: ./assets/notaion1_3.jpeg</div>
                 </div>
             </div>
 
@@ -425,9 +426,9 @@
     </div>
 
     <script>
-        const LACRE_REPO_URL = './assets/notaion1_2.jpeg';
+        const LACRE_REPO_URL = './assets/notaion1_3.jpeg';
 
-        if (window.pdfjsLib) {
+        if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
             pdfjsLib.GlobalWorkerOptions.workerSrc =
                 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
@@ -509,7 +510,7 @@
                 lacreReady = true;
                 currentRecord.sealSource = LACRE_REPO_URL;
                 lacreBadge.textContent = 'GitHub OK';
-                lacreStatus.textContent = 'Servicio propio activo: ./assets/notaion1_2.jpeg';
+                lacreStatus.textContent = 'Servicio propio activo: ./assets/notaion1_3.jpeg';
                 if (currentImage) renderizarDocumentoEstampado();
             };
             img.onerror = () => {
@@ -517,7 +518,7 @@
                 lacreReady = false;
                 currentRecord.sealSource = 'fallback-vector';
                 lacreBadge.textContent = 'Respaldo';
-                lacreStatus.textContent = 'Aún no está ./assets/notaion1_2.jpeg en GitHub; usando lacre vectorial.';
+                lacreStatus.textContent = 'Aún no está ./assets/notaion1_3.jpeg en GitHub; usando lacre vectorial.';
                 if (currentImage) renderizarDocumentoEstampado();
             };
             img.src = LACRE_REPO_URL;
@@ -658,4 +659,417 @@
             if (filigranaOpacity <= 0) return;
 
             ctx.save();
-            ctx.translate(ancho / 2, alto /
+            ctx.translate(ancho / 2, alto / 2);
+            ctx.rotate(-30 * Math.PI / 180);
+
+            ctx.globalCompositeOperation = 'multiply';
+            const pasoX = Math.max(320, 400 * escala);
+            const pasoY = Math.max(120, 150 * escala);
+            const fontSize = Math.max(16, Math.round(22 * escala));
+
+            ctx.font = `700 ${fontSize}px 'Orbitron', sans-serif`;
+            ctx.fillStyle = `rgba(76, 104, 122, ${Math.min(0.65, filigranaOpacity * 1.45).toFixed(3)})`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const diag = Math.hypot(ancho, alto);
+            for (let y = -diag; y <= diag; y += pasoY) {
+                for (let x = -diag; x <= diag; x += pasoX) {
+                    ctx.fillText('FECHAYA • VENTANIYA SOLUCIONES', x, y);
+                }
+            }
+            ctx.restore();
+        }
+
+        function dibujarLacreImagen(centroX, centroY, diametro) {
+            const radio = diametro / 2;
+            const natW = lacreImage.naturalWidth || 1;
+            const natH = lacreImage.naturalHeight || 1;
+            const escalaImg = Math.min(diametro / natW, diametro / natH);
+            const drawW = natW * escalaImg;
+            const drawH = natH * escalaImg;
+
+            ctx.save();
+            ctx.translate(centroX, centroY);
+
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+            ctx.shadowBlur = diametro * 0.08;
+            ctx.shadowOffsetY = diametro * 0.025;
+
+            ctx.beginPath();
+            ctx.arc(0, 0, radio * 0.96, 0, Math.PI * 2);
+            ctx.clip();
+
+            ctx.drawImage(lacreImage, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.restore();
+        }
+
+        function dibujarLacreVectorRespaldo(centroX, centroY, radioBase, certId) {
+            const s = radioBase / 150;
+            ctx.save();
+            ctx.translate(centroX, centroY);
+
+            ctx.beginPath();
+            ctx.arc(0, 0, radioBase, 0, Math.PI * 2);
+            ctx.fillStyle = '#136b8c';
+            ctx.fill();
+            ctx.lineWidth = Math.max(3, 5 * s);
+            ctx.strokeStyle = '#00ffff';
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${Math.max(12, Math.round(18 * s))}px 'Orbitron', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('FECHAYA', 0, -14 * s);
+            ctx.font = `700 ${Math.max(10, Math.round(12 * s))}px 'Courier Prime', monospace`;
+            ctx.fillText(certId ? certId.slice(-12) : 'NOTA-ION', 0, 14 * s);
+            ctx.restore();
+        }
+
+        function renderizarDocumentoEstampado() {
+            if (!currentImage) return;
+
+            const w = currentImage.naturalWidth || 1200;
+            const h = currentImage.naturalHeight || 800;
+            canvas.width = w;
+            canvas.height = h;
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(currentImage, 0, 0, w, h);
+
+            const ladoMenor = Math.min(w, h);
+            const escala = Math.max(0.6, Math.min(w, h * 1.35) / 1200);
+            const margen = Math.max(14, 24 * escala);
+
+            dibujarFiligranaDiagonal(w, h, escala);
+
+            const altoSuperior = Math.max(96, 128 * escala);
+            dibujarFranjaSolida(margen, margen, w - margen * 2, altoSuperior, escala);
+
+            ctx.save();
+            ctx.fillStyle = '#00ffff';
+            ctx.shadowColor = 'rgba(0, 255, 255, 0.7)';
+            ctx.shadowBlur = 8 * escala;
+            ctx.font = `900 ${Math.max(13, Math.round(20 * escala))}px 'Orbitron', sans-serif`;
+            ctx.fillText('FECHAYA — VENTANIYA SOLUCIONES AR | CONSTANCIA TÉCNICA', margen + 18 * escala, margen + 32 * escala);
+
+            ctx.font = `700 ${Math.max(12, Math.round(19 * escala))}px 'Orbitron', sans-serif`;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`TIEMPO: ${currentRecord.displayTime} (${currentRecord.timezone})`, margen + 18 * escala, margen + 63 * escala);
+
+            ctx.font = `700 ${Math.max(10, Math.round(15 * escala))}px 'Courier Prime', monospace`;
+            ctx.fillStyle = '#00ffff';
+            ctx.fillText(`ID: ${currentRecord.certId}  |  GEO: ${currentRecord.geo.text}`, margen + 18 * escala, margen + 91 * escala);
+
+            ctx.font = `400 ${Math.max(9, Math.round(13 * escala))}px 'Courier Prime', monospace`;
+            ctx.fillStyle = '#c4fbff';
+            ctx.fillText(`EQUIPO: ${currentRecord.device.summary || ''}`, margen + 18 * escala, margen + 115 * escala);
+            ctx.restore();
+
+            const altoInferior = Math.max(54, 68 * escala);
+            const yInferior = h - altoInferior - margen;
+            dibujarFranjaSolida(margen, yInferior, w - margen * 2, altoInferior, escala);
+
+            ctx.save();
+            ctx.fillStyle = '#00ffff';
+            ctx.shadowColor = 'rgba(0, 255, 255, 0.65)';
+            ctx.shadowBlur = 8 * escala;
+            ctx.font = `700 ${Math.max(9.5, Math.round(14.5 * escala))}px 'Courier Prime', monospace`;
+            ctx.fillText(`SHA-256 (ARCHIVO BASE): ${currentRecord.sha256}`, margen + 18 * escala, yInferior + 28 * escala);
+
+            ctx.font = `400 ${Math.max(8, Math.round(11.5 * escala))}px 'Courier Prime', monospace`;
+            ctx.fillStyle = '#9be8f5';
+            ctx.fillText('FechaYA te saca del apuro, pero luego para cerrar tu circuito vas al escribano. Responsabilidad del usuario.', margen + 18 * escala, yInferior + 50 * escala);
+            ctx.restore();
+
+            const radioBase = Math.max(64, Math.min(ladoMenor * 0.18, 165 * escala));
+            const radioLacre = radioBase * lacreScale;
+            const cx = Math.max(radioLacre + margen, Math.min(w - radioLacre - margen, w * sealPos.xRatio));
+            const cy = Math.max(altoSuperior + radioLacre + margen, Math.min(yInferior - radioLacre - margen, h * sealPos.yRatio));
+
+            lastSealGeom = { cx, cy, radius: radioLacre };
+
+            if (lacreReady && lacreImage) {
+                dibujarLacreImagen(cx, cy, radioLacre * 2);
+            } else {
+                dibujarLacreVectorRespaldo(cx, cy, radioLacre, currentRecord.certId);
+            }
+
+            btnDownloadImg.disabled = false;
+            btnDownloadJson.disabled = false;
+            btnCopyJson.disabled = false;
+            btnCopyWsp.disabled = false;
+        }
+
+        async function renderizarPaginaPdf(pageNum) {
+            if (!pdfDoc) return;
+            pdfPageNum = pageNum;
+            const page = await pdfDoc.getPage(pageNum);
+            const viewport = page.getViewport({ scale: 2.0 });
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = viewport.width;
+            tempCanvas.height = viewport.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            await page.render({ canvasContext: tempCtx, viewport }).promise;
+
+            const img = new Image();
+            img.onload = () => {
+                currentImage = img;
+                currentRecord.pageStamped = pdfPageNum;
+                pdfPageInfo.textContent = `Página ${pdfPageNum} de ${pdfTotalPages}`;
+                btnPrevPage.disabled = pdfPageNum <= 1;
+                btnNextPage.disabled = pdfPageNum >= pdfTotalPages;
+                actualizarPanelYJson();
+                renderizarDocumentoEstampado();
+                statusText.textContent = `PDF cargado (SHA-256 del archivo completo). Mostrando página ${pdfPageNum}/${pdfTotalPages}.`;
+            };
+            img.src = tempCanvas.toDataURL('image/png');
+        }
+
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / (rect.width || 1);
+            const scaleY = canvas.height / (rect.height || 1);
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!currentImage) return;
+            const pt = getCanvasCoords(e);
+            const dist = Math.hypot(pt.x - lastSealGeom.cx, pt.y - lastSealGeom.cy);
+            if (dist <= lastSealGeom.radius * 1.15) {
+                isDraggingSeal = true;
+                dragOffset = { x: pt.x - lastSealGeom.cx, y: pt.y - lastSealGeom.cy };
+                canvas.setPointerCapture(e.pointerId);
+                canvas.classList.add('dragging');
+            }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isDraggingSeal || !currentImage) return;
+            const pt = getCanvasCoords(e);
+            const targetX = pt.x - dragOffset.x;
+            const targetY = pt.y - dragOffset.y;
+            sealPos.xRatio = Math.max(0.05, Math.min(0.95, targetX / canvas.width));
+            sealPos.yRatio = Math.max(0.12, Math.min(0.92, targetY / canvas.height));
+            actualizarPanelYJson();
+            renderizarDocumentoEstampado();
+        });
+
+        function finalizarArrastre(e) {
+            if (!isDraggingSeal) return;
+            isDraggingSeal = false;
+            canvas.classList.remove('dragging');
+            if (e && e.pointerId !== undefined && canvas.hasPointerCapture(e.pointerId)) {
+                canvas.releasePointerCapture(e.pointerId);
+            }
+        }
+
+        canvas.addEventListener('pointerup', finalizarArrastre);
+        canvas.addEventListener('pointercancel', finalizarArrastre);
+
+        btnResetSealPos.addEventListener('click', () => {
+            sealPos = { xRatio: 0.86, yRatio: 0.74 };
+            lacreScale = 1;
+            lacreScaleRange.value = '100';
+            lacreScaleVal.textContent = '100%';
+            actualizarPanelYJson();
+            if (currentImage) renderizarDocumentoEstampado();
+        });
+
+        btnPrevPage.addEventListener('click', () => {
+            if (pdfDoc && pdfPageNum > 1) renderizarPaginaPdf(pdfPageNum - 1);
+        });
+
+        btnNextPage.addEventListener('click', () => {
+            if (pdfDoc && pdfPageNum < pdfTotalPages) renderizarPaginaPdf(pdfPageNum + 1);
+        });
+
+        async function procesarArchivo(file) {
+            if (!file) return;
+            try {
+                statusText.textContent = 'Calculando SHA-256 sobre los bytes completos del archivo...';
+
+                const ahora = new Date();
+                const epochMs = ahora.getTime();
+                const buffer = await file.arrayBuffer();
+                const shaHex = await calcularSHA256(buffer);
+                const geoObj = await obtenerGeolocalizacion();
+                const deviceObj = detectarDispositivo();
+
+                const esPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+
+                currentRecord = {
+                    schema: 'ventaniya-ar-fechaya-v3-pdf-lacre-repo',
+                    tool: 'FechaYA — VentaniYA Soluciones AR',
+                    disclaimer: 'FechaYA te saca del apuro, pero luego para cerrar tu circuito vas al escribano. Constancia técnica generada localmente; el usuario es responsable de su contenido.',
+                    certId: generarCertId(epochMs, shaHex),
+                    isoTime: ahora.toISOString(),
+                    displayTime: formatearFecha(ahora),
+                    epochMs,
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+                    sha256: shaHex,
+                    watermarkOpacity: filigranaOpacity,
+                    sealSource: currentRecord.sealSource || LACRE_REPO_URL,
+                    sealPlacement: { xRatio: sealPos.xRatio, yRatio: sealPos.yRatio, scale: lacreScale },
+                    documentKind: esPdf ? 'pdf' : 'image',
+                    pageStamped: esPdf ? 1 : null,
+                    pageCount: null,
+                    geo: geoObj,
+                    file: {
+                        name: file.name,
+                        type: file.type || (esPdf ? 'application/pdf' : 'image/*'),
+                        sizeBytes: file.size
+                    },
+                    device: deviceObj
+                };
+
+                actualizarPanelYJson();
+
+                if (esPdf) {
+                    if (!window.pdfjsLib || typeof pdfjsLib.getDocument !== 'function') {
+                        statusText.textContent = 'No se pudo cargar PDF.js; el SHA-256 del PDF igual quedó calculado.';
+                        pdfBar.classList.remove('visible');
+                        btnDownloadJson.disabled = false;
+                        btnCopyJson.disabled = false;
+                        btnCopyWsp.disabled = false;
+                        return;
+                    }
+                    const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+                    pdfDoc = await loadingTask.promise;
+                    pdfTotalPages = pdfDoc.numPages;
+                    currentRecord.pageCount = pdfTotalPages;
+                    pdfBar.classList.add('visible');
+                    await renderizarPaginaPdf(1);
+                    return;
+                }
+
+                pdfDoc = null;
+                pdfTotalPages = 0;
+                pdfBar.classList.remove('visible');
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        currentImage = img;
+                        renderizarDocumentoEstampado();
+                        statusText.textContent = 'Constancia técnica generada. Arrastrá el lacre si necesitás evitar firmas.';
+                    };
+                    img.onerror = () => {
+                        statusText.textContent = 'No se pudo decodificar la imagen; verificá que sea JPG, PNG o WEBP válida.';
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } catch (err) {
+                console.error(err);
+                statusText.textContent = `Error al procesar el archivo: ${err && err.message ? err.message : 'revisá la consola'}.`;
+            }
+        }
+
+        dropzone.addEventListener('click', () => fileInput.click());
+        dropzone.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInput.click();
+            }
+        });
+
+        filigranaRange.addEventListener('input', () => {
+            const pct = Number(filigranaRange.value);
+            filigranaOpacity = pct / 100;
+            filigranaVal.textContent = `${pct.toFixed(1)}%`;
+            actualizarPanelYJson();
+            if (currentImage) renderizarDocumentoEstampado();
+        });
+
+        lacreScaleRange.addEventListener('input', () => {
+            const pct = Number(lacreScaleRange.value);
+            lacreScale = pct / 100;
+            lacreScaleVal.textContent = `${pct}%`;
+            actualizarPanelYJson();
+            if (currentImage) renderizarDocumentoEstampado();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                procesarArchivo(e.target.files[0]);
+            }
+        });
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                procesarArchivo(e.target.files[0]);
+            }
+        });
+
+        btnGeo.addEventListener('click', async () => {
+            statusText.textContent = 'Actualizando geolocalización...';
+            currentRecord.geo = await obtenerGeolocalizacion();
+            actualizarPanelYJson();
+            if (currentImage) renderizarDocumentoEstampado();
+            statusText.textContent = 'Geolocalización actualizada.';
+        });
+
+        btnDownloadImg.addEventListener('click', () => {
+            if (!currentImage || !currentRecord.certId) return;
+            const sufijo = currentRecord.documentKind === 'pdf' ? `_P${currentRecord.pageStamped}` : '';
+            const link = document.createElement('a');
+            link.download = `${currentRecord.certId}${sufijo}_FECHAYA.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        btnDownloadJson.addEventListener('click', () => {
+            if (!currentRecord.certId) return;
+            const blob = new Blob([JSON.stringify(currentRecord, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = `${currentRecord.certId}_FECHAYA.json`;
+            link.href = url;
+            link.click();
+            URL.revokeObjectURL(url);
+        });
+
+        btnCopyJson.addEventListener('click', async () => {
+            if (!currentRecord.certId) return;
+            try {
+                await navigator.clipboard.writeText(JSON.stringify(currentRecord, null, 2));
+                statusText.textContent = 'Registro JSON copiado al portapapeles.';
+            } catch {
+                statusText.textContent = 'No se pudo copiar automáticamente; podés seleccionarlo desde el visor JSON.';
+            }
+        });
+
+        btnCopyWsp.addEventListener('click', async () => {
+            if (!currentRecord.certId) return;
+            try {
+                await navigator.clipboard.writeText(construirMensajeWhatsApp());
+                statusText.textContent = 'Resumen formateado para WhatsApp copiado al portapapeles.';
+            } catch {
+                statusText.textContent = 'No se pudo copiar el mensaje automáticamente.';
+            }
+        });
+
+        currentRecord.device = detectarDispositivo();
+        actualizarPanelYJson();
+        cargarLacreDesdeRepo();
+    </script>
+</body>
+</html>
