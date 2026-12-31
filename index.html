@@ -361,7 +361,7 @@
                         <span>Lacre oficial VentaniYA</span>
                         <span id="lacreBadge">Cargando...</span>
                     </label>
-                    <div id="lacreStatus" class="lacre-status">Servicio propio desde GitHub: ./assets/notaion1_3.jpeg</div>
+                    <div id="lacreStatus" class="lacre-status">Servicio propio desde GitHub: ./notaion1.jpeg</div>
                 </div>
             </div>
 
@@ -426,7 +426,7 @@
     </div>
 
     <script>
-        const LACRE_REPO_URL = './assets/notaion1_3.jpeg';
+        const LACRE_REPO_URL = './notaion1.jpeg';
 
         if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
             pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -510,7 +510,7 @@
                 lacreReady = true;
                 currentRecord.sealSource = LACRE_REPO_URL;
                 lacreBadge.textContent = 'GitHub OK';
-                lacreStatus.textContent = 'Servicio propio activo: ./assets/notaion1_3.jpeg';
+                lacreStatus.textContent = 'Servicio propio activo: ./notaion1.jpeg';
                 if (currentImage) renderizarDocumentoEstampado();
             };
             img.onerror = () => {
@@ -518,7 +518,7 @@
                 lacreReady = false;
                 currentRecord.sealSource = 'fallback-vector';
                 lacreBadge.textContent = 'Respaldo';
-                lacreStatus.textContent = 'Aún no está ./assets/notaion1_3.jpeg en GitHub; usando lacre vectorial.';
+                lacreStatus.textContent = 'No se encontró ./notaion1.jpeg en la raíz; usando lacre vectorial.';
                 if (currentImage) renderizarDocumentoEstampado();
             };
             img.src = LACRE_REPO_URL;
